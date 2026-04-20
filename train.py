@@ -40,13 +40,13 @@ warnings.filterwarnings("ignore", category=FutureWarning)
 # -----------------------------------------------------------------------------
 # default config values designed to train a gpt2 (124M) on OpenWebText
 # ----- hyper conn start -----
-hyper_conn_type = "none" # none, hc, mhc, mhc_lite
-hyper_conn_n = 1 # num_streams
+hyper_conn_type = "mhc_lite" # none, hc, mhc, mhc_lite
+hyper_conn_n = 4 # num_streams
 
 # ----- hyper conn end -----
 
 # I/O
-seed = 1337
+seed = 1337 # ayy lmao
 out_prefix_dataset = ""
 out_prefix_model = ""
 out_prefix_method = "residual"
@@ -59,39 +59,39 @@ always_save_checkpoint = True # if True, always save a checkpoint after each eva
 init_from = 'scratch' # 'scratch' or 'resume' or 'gpt2*'
 # wandb logging
 wandb_log = True # disabled by default
-wandb_project = 'owt'
+wandb_project = 'cvpr-flux-sae'
 wandb_run_name = 'exp' # 'run' + str(time.time())
 wandb_group = "default"
 wandb_notes = ""
 # data
-dataset = 'openwebtext'
+dataset = 'openwebtext' # openwebtexttakes about 17 GB of disk space
 gradient_accumulation_steps = 5 * 8 # used to simulate larger batch sizes
 batch_size = 12 # if gradient_accumulation_steps > 1, this is the micro-batch size
-block_size = 1024
+block_size = 64
 # model
-n_layer = 12
-n_head = 12
-n_embd = 768
+n_layer = 4
+n_head = 4
+n_embd = 128
 dropout = 0.0 # for pretraining 0 is good, for finetuning try 0.1+
 bias = False # do we use bias inside LayerNorm and Linear layers?
 # adamw optimizer
 learning_rate = 6e-4 # max learning rate
-max_iters = 600000 # total number of training iterations
+max_iters = 2000 # total number of training iterations
 weight_decay = 1e-1
 beta1 = 0.9
 beta2 = 0.95
 grad_clip = 1.0 # clip gradients at this value, or disable if == 0.0
 # learning rate decay settings
 decay_lr = True # whether to decay the learning rate
-warmup_iters = 2000 # how many steps to warm up for
-lr_decay_iters = 600000 # should be ~= max_iters per Chinchilla
+warmup_iters = 100 # how many steps to warm up for
+lr_decay_iters = 2000 # should be ~= max_iters per Chinchilla
 min_lr = 6e-5 # minimum learning rate, should be ~= learning_rate/10 per Chinchilla
 # DDP settings
 backend = 'nccl' # 'nccl', 'gloo', etc.
 # system
-device = 'cuda' # examples: 'cpu', 'cuda', 'cuda:0', 'cuda:1' etc., or try 'mps' on macbooks
+device = 'mps' # examples: 'cpu', 'cuda', 'cuda:0', 'cuda:1' etc., or try 'mps' on macbooks
 dtype = 'bfloat16' if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else 'float16' # 'float32', 'bfloat16', or 'float16', the latter will auto implement a GradScaler
-compile = False # use PyTorch 2.0 to compile the model to be faster
+compile = False # use PyTorch 2.0 to compile the model to be faster. Set to False to disable.
 # -----------------------------------------------------------------------------
 config_keys = [k for k,v in globals().items() if not k.startswith('_') and isinstance(v, (int, float, bool, str))]
 exec(open('configurator.py').read()) # overrides from command line or config file
@@ -125,7 +125,7 @@ if wandb_log and master_process:
     wandb.init(
         project = wandb_project , 
         name    = wandb_run_name + '-' + str(random.randint(1000,9999)), 
-        group   = wandb_group,
+        group   = wandb_group,                                                                              #   
         config  = config , 
         notes   = wandb_notes,
     )
